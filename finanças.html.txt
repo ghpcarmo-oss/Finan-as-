@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanças do Casal</title>
+    <!-- Bootstrap CSS (opcional, para facilitar) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: #f8f9fa;
+            padding-top: 20px;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            font-weight: bold;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+        .saldo-positivo {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .saldo-negativo {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        #historico tr {
+            cursor: pointer;
+        }
+        #historico tr:hover {
+            background-color: #f1f1f1;
+        }
+        .delete-btn {
+            color: red;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .categoria-badge {
+            background-color: #e9ecef;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4">💰 Finanças do Casal</h1>
+
+        <!-- Cards de Resumo -->
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Saldo Atual</h5>
+                        <h2 id="saldo" class="saldo-positivo">R$ 0,00</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Receitas</h5>
+                        <h2 id="totalReceitas" class="text-success">R$ 0,00</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Despesas</h5>
+                        <h2 id="totalDespesas" class="text-danger">R$ 0,00</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráfico e Formulário -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    <div class="card-header">
+                        Despesas por Categoria
+                    </div>
+                    <div class="card-body">
+                        <canvas id="graficoPizza" width="400" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    <div class="card-header">
+                        Nova Transação
+                    </div>
+                    <div class="card-body">
+                        <form id="formTransacao">
+                            <div class="mb-2">
+                                <label class="form-label">Descrição</label>
+                                <input type="text" class="form-control" id="descricao" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label">Valor (R$)</label>
+                                <input type="number" step="0.01" class="form-control" id="valor" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label">Categoria</label>
+                                <select class="form-select" id="categoria">
+                                    <optgroup label="Receitas">
+                                        <option value="Salário">Salário</option>
+                                        <option value="Freelance">Freelance</option>
+                                        <option value="Outros Ganhos">Outros Ganhos</option>
+                                    </optgroup>
+                                    <optgroup label="Despesas">
+                                        <option value="Moradia">Moradia</option>
+                                        <option value="Alimentação">Alimentação</option>
+                                        <option value="Transporte">Transporte</option>
+                                        <option value="Lazer">Lazer</option>
+                                        <option value="Saúde">Saúde</option>
+                                        <option value="Educação">Educação</option>
+                                        <option value="Compras">Compras</option>
+                                        <option value="Outros Gastos">Outros Gastos</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label">Data</label>
+                                <input type="date" class="form-control" id="data" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label">Tipo</label>
+                                <div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="tipo" id="tipoReceita" value="receita" checked>
+                                        <label class="form-check-label" for="tipoReceita">Receita</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="tipo" id="tipoDespesa" value="despesa">
+                                        <label class="form-check-label" for="tipoDespesa">Despesa</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Adicionar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Histórico -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                Histórico de Transações
+                <button id="limparDados" class="btn btn-sm btn-danger">Limpar Tudo</button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historico">
+                            <!-- Transações serão inseridas aqui via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS (opcional) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Inicializa dados no localStorage
+        let transacoes = JSON.parse(localStorage.getItem('financasCasal')) || [];
+
+        // Função para salvar no localStorage
+        function salvarDados() {
+            localStorage.setItem('financasCasal', JSON.stringify(transacoes));
+        }
+
+        // Função para formatar moeda
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // Atualiza os cards de resumo
+        function atualizarResumo() {
+            let totalReceitas = 0;
+            let totalDespesas = 0;
+            transacoes.forEach(t => {
+                if (t.tipo === 'receita') totalReceitas += t.valor;
+                else totalDespesas += t.valor;
+            });
+            let saldo = totalReceitas - totalDespesas;
+            document.getElementById('totalReceitas').innerText = formatarMoeda(totalReceitas);
+            document.getElementById('totalDespesas').innerText = formatarMoeda(totalDespesas);
+            let saldoEl = document.getElementById('saldo');
+            saldoEl.innerText = formatarMoeda(saldo);
+            saldoEl.className = saldo >= 0 ? 'saldo-positivo' : 'saldo-negativo';
+        }
+
+        // Atualiza o gráfico de pizza (somente despesas por categoria)
+        function atualizarGrafico() {
+            // Filtra apenas despesas
+            let despesas = transacoes.filter(t => t.tipo === 'despesa');
+            // Agrupa por categoria
+            let categorias = {};
+            despesas.forEach(d => {
+                if (!categorias[d.categoria]) categorias[d.categoria] = 0;
+                categorias[d.categoria] += d.valor;
+            });
+            const labels = Object.keys(categorias);
+            const dados = Object.values(categorias);
+
+            // Destrói gráfico anterior se existir
+            const ctx = document.getElementById('graficoPizza').getContext('2d');
+            if (window.meuGrafico) window.meuGrafico.destroy();
+            if (labels.length === 0) {
+                // Gráfico vazio
+                window.meuGrafico = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Sem despesas'],
+                        datasets: [{
+                            data: [1],
+                            backgroundColor: ['#e0e0e0']
+                        }]
+                    }
+                });
+            } else {
+                window.meuGrafico = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: dados,
+                            backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40']
+                        }]
+                    }
+                });
+            }
+        }
+
+        // Renderiza a tabela de histórico
+        function renderizarHistorico() {
+            const tbody = document.getElementById('historico');
+            tbody.innerHTML = '';
+            // Ordena por data decrescente
+            transacoes.sort((a, b) => new Date(b.data) - new Date(a.data));
+            transacoes.forEach((t, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${new Date(t.data).toLocaleDateString('pt-BR')}</td>
+                    <td>${t.descricao}</td>
+                    <td><span class="categoria-badge">${t.categoria}</span></td>
+                    <td class="${t.tipo === 'receita' ? 'text-success' : 'text-danger'}">${t.tipo === 'receita' ? '+' : '-'} ${formatarMoeda(t.valor)}</td>
+                    <td><span class="delete-btn" data-index="${index}">❌</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Adiciona eventos de deletar
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    transacoes.splice(index, 1);
+                    salvarDados();
+                    atualizarTudo();
+                });
+            });
+        }
+
+        // Função que atualiza tudo
+        function atualizarTudo() {
+            atualizarResumo();
+            atualizarGrafico();
+            renderizarHistorico();
+        }
+
+        // Adiciona transação via formulário
+        document.getElementById('formTransacao').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const descricao = document.getElementById('descricao').value;
+            let valor = parseFloat(document.getElementById('valor').value);
+            const categoria = document.getElementById('categoria').value;
+            const data = document.getElementById('data').value;
+            const tipo = document.querySelector('input[name="tipo"]:checked').value;
+
+            // Validação simples
+            if (!descricao || !valor || !data) return;
+
+            // Se for despesa, o valor deve ser positivo, mas armazenamos como número positivo e diferenciamos pelo tipo
+            if (tipo === 'despesa' && valor > 0) {
+                // mantém positivo, mas no resumo subtraímos
+            } else if (tipo === 'receita' && valor < 0) {
+                valor = Math.abs(valor);
+            }
+
+            const novaTransacao = {
+                descricao,
+                valor: Math.abs(valor), // sempre positivo
+                categoria,
+                data,
+                tipo
+            };
+
+            transacoes.push(novaTransacao);
+            salvarDados();
+            atualizarTudo();
+
+            // Limpar formulário
+            document.getElementById('descricao').value = '';
+            document.getElementById('valor').value = '';
+            document.getElementById('data').value = '';
+            document.getElementById('tipoReceita').checked = true;
+            // Mantém categoria padrão
+        });
+
+        // Botão limpar tudo
+        document.getElementById('limparDados').addEventListener('click', () => {
+            if (confirm('Tem certeza? Todos os dados serão apagados.')) {
+                transacoes = [];
+                salvarDados();
+                atualizarTudo();
+            }
+        });
+
+        // Inicializar a página
+        atualizarTudo();
+
+        // Sugestão de data atual no campo data
+        const hoje = new Date().toISOString().split('T')[0];
+        document.getElementById('data').value = hoje;
+    </script>
+</body>
+</html>
